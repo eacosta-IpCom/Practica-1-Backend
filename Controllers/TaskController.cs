@@ -1,55 +1,55 @@
 using System.ComponentModel.DataAnnotations;
-using System.Data;
-using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Mvc;
+using TaskApi.Models;
 using TaskApi.Services;
-
-
 
 namespace TaskApi.Controllers;
 
 [ApiController]
 [Route("api/tasks")]
-
-public class TasksController(TaskService _service) : ControllerBase
+public class TasksController : ControllerBase
 {
-	//get: api/task
-	[HttpGet("GetAll")]
-	public IActionResult GetAll()
+	private readonly TaskService _service;
+
+	public TasksController(TaskService service)
 	{
-		return Ok(_service.All);
+		_service = service;
 	}
 
-	//post: api/task
-	[HttpPost("Create")]
-	public IActionResult Create([FromBody] CreateTaskRequest request)
+	// GET: api/tasks
+	[HttpGet]
+	public ActionResult<GenericResponse<List<TaskItem>>> GetAll()
 	{
-		var task = _service.Create(request.Title, request.Coments);
+		return Ok(_service.GetAll());
+	}
+
+	// POST: api/tasks
+	[HttpPost]
+	public ActionResult<GenericResponse<TaskItem>> Create([FromBody] CreateTaskRequest request)
+	{
+		var task = _service.Create(request.Title, request.Comments);
 		return Ok(task);
 	}
 
-	//put: api/tasks/{id}/complete
-
-	[HttpPut("MarkComplete/{id}")]
-	public IActionResult Complete(int id)
+	// PUT: api/tasks/{id}/complete
+	[HttpPut("{id}/complete")]
+	public ActionResult<GenericResponse<bool>> Complete(int id)
 	{
 		var result = _service.Complete(id);
+
 		if (result.Status == 404)
 			return NotFound(result);
 
 		return Ok(result);
 	}
-
 }
 
 public class CreateTaskRequest
 {
-	int tarea;
 	[Required]
 	[MinLength(4)]
-	[MaxLength(30)] //Se añade longitud maima de 30 caracteres
-
+	[MaxLength(30)]
 	public string Title { get; set; } = string.Empty;
 
-	public string Coments { get; set; } = string.Empty;
+	public string Comments { get; set; } = string.Empty;
 }

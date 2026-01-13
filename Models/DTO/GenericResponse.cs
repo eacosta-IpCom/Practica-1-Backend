@@ -1,7 +1,11 @@
-public class GenericResponse<T> //Insertar dato generico
+namespace TaskApi.Models
 {
-    public int Status { get; set; }
-    public string message { get; set; } = string.Empty;
-    public T? Payload { get; set; } //Payload puede valer lo que quiera
+    public class GenericResponse<T>
+    {
+        public int Status { get; set; }
 
+        public string Message { get; set; } = string.Empty;
+
+        public T? Payload { get; set; }
+    }
 }
